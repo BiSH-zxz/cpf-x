@@ -212,6 +212,9 @@
   "hideGrokTweets": {
     "message": "Grok 트윗 숨기기"
   },
+  "hideHeaderOnScroll": {
+    "message": "아래로 스크롤할 때 헤더 숨기기"
+  },
   "hideHistoryNav": {
     "message": "역사"
   },

@@ -123,6 +123,13 @@ export const DEFAULT_SETTINGS = {
   // Mobile only
   hideLiveBroadcastBar: false,
   preventNextVideoAutoplay: true,
+  // Minimal X
+  centerTimeline: false,
+  centerVerticalNav: false,
+  floatingPostButton: false,
+  hideHeaderOnScroll: false,
+  navLabels: 'always',
+  timelineWidth: 'default',
   // Advanced
   customCss: '',
   enableCustomCss: true,

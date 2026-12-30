@@ -27,6 +27,12 @@
   "bypassMediaContextMenu": {
     "message": "Use browser context menus"
   },
+  "centerTimeline": {
+    "message": "Center timeline content"
+  },
+  "centerVerticalNav": {
+    "message": "Center vertical navigation"
+  },
   "cleanTweetLinks": {
     "message": "Copy clean Tweet links"
   },
@@ -125,6 +131,9 @@
   "featuresDisabledInfo": {
     "message": "Your changes will apply when the extension is enabled"
   },
+  "floatingPostButton": {
+    "message": "Floating Post button"
+  },
   "fontSize": {
     "message": "Font size"
   },
@@ -214,6 +223,9 @@
   },
   "hideGrokTweets": {
     "message": "Hide Grok Tweets"
+  },
+  "hideHeaderOnScroll": {
+    "message": "Hide header when scrolling down"
   },
   "hideHistoryNav": {
     "message": "History"
@@ -390,6 +402,9 @@
   "mediaOptions": {
     "message": "Media"
   },
+  "minimalXOptions": {
+    "message": "Minimal X"
+  },
   "mutableQuoteTweets": {
     "message": "Enable muting of Quote Tweets"
   },
@@ -407,6 +422,9 @@
   },
   "navDensity": {
     "message": "Navigation density"
+  },
+  "navLabels": {
+    "message": "Show labels"
   },
   "needMoreRoom": {
     "message": "Need more room?"
@@ -432,6 +450,9 @@
   "openOptionsPage": {
     "message": "Open the options page"
   },
+  "option_always": {
+    "message": "Always"
+  },
   "option_automatic": {
     "message": "Automatic"
   },
@@ -454,6 +475,9 @@
     "description": "Option for hiding things",
     "message": "Hide"
   },
+  "option_hover": {
+    "message": "On hover"
+  },
   "option_ignore": {
     "description": "Option for not changing existing Twitter functionality - we don't use 'Ignore' for this in English as it could be mistaken to mean 'Hide'",
     "message": "Do nothing"
@@ -475,6 +499,9 @@
   },
   "option_mostRecent": {
     "message": "Most recent"
+  },
+  "option_never": {
+    "message": "Never"
   },
   "option_popular": {
     "message": "Popular"
@@ -641,6 +668,9 @@
   },
   "timelineContentOptions": {
     "message": "Timeline content"
+  },
+  "timelineWidth": {
+    "message": "Timeline width"
   },
   "tweetMediaGrid": {
     "message": "Show images in a grid"

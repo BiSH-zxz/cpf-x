@@ -42,6 +42,7 @@ for (const translationId of [
   'hideNavigationItemsOptions',
   'homeTimelineOptions',
   'mediaOptions',
+  'minimalXOptions',
   'needMoreRoom',
   'openInTabLink',
   'otherPagesOptions',

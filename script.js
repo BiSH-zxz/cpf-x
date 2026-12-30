@@ -127,6 +127,13 @@ const DEFAULT_SETTINGS = {
   // Mobile only
   hideLiveBroadcastBar: false,
   preventNextVideoAutoplay: true,
+  // Minimal X
+  centerTimeline: false,
+  centerVerticalNav: false,
+  floatingPostButton: false,
+  hideHeaderOnScroll: false,
+  navLabels: 'always',
+  timelineWidth: 'default',
   // Advanced
   customCss: '',
   enableCustomCss: true,
@@ -6486,6 +6493,75 @@ const configureCss = (() => {
           }
         `)
       }
+      if (settings.centerTimeline) {
+        cssRules.push(`
+          @media only screen and (min-width: 1000px) {
+            main[role="main"] {
+              align-items: center;
+              overflow-x: clip;
+            }
+            ${Selectors.PRIMARY_COLUMN} {
+              margin-left: auto;
+              margin-right: auto;
+            }
+            ${Selectors.PRIMARY_COLUMN} > div > div:last-child,
+            ${Selectors.PRIMARY_COLUMN} > div > div:last-child div:not([data-testid="dm-message-list-container"] *) {
+              max-width: unset;
+            }
+          }
+        `)
+      }
+      if (settings.centerVerticalNav) {
+        cssRules.push(`
+          header[role="banner"] > div > div > div {
+            justify-content: center !important;
+            padding-top: 0 !important;
+          }
+        `)
+      }
+      if (settings.floatingPostButton) {
+        cssRules.push(`
+          @media only screen and (min-width: 1000px) {
+            [data-testid="SideNav_NewTweet_Button"] {
+              position: fixed !important;
+              inset-inline-end: 16px;
+              bottom: 24px;
+            }
+          }
+        `)
+      }
+      if (settings.navLabels == 'never') {
+        cssRules.push(`
+          header[role="banner"] nav[role="navigation"] > * > div > div + div:last-child,
+          [data-testid="SideNav_AccountSwitcher_Button"] > div:not(:first-child) {
+            display: none !important;
+          }
+        `)
+      }
+      else if (settings.navLabels == 'hover') {
+        cssRules.push(`
+          header[role="banner"] nav[role="navigation"] > * > div > div + div:last-child,
+          [data-testid="SideNav_AccountSwitcher_Button"] > div:not(:first-child) {
+            display: inline-block;
+            opacity: 0;
+            transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+          }
+          header[role="banner"] nav[role="navigation"]:hover > * > div > div + div:last-child,
+          [data-testid="SideNav_AccountSwitcher_Button"]:hover > div:not(:first-child) {
+            opacity: 1;
+          }
+        `)
+      }
+      if (settings.timelineWidth != 'default' && !settings.fullWidthContent) {
+        cssRules.push(`
+          @media only screen and (min-width: 988px) {
+            ${Selectors.PRIMARY_COLUMN} {
+              width: ${settings.timelineWidth}px;
+              max-width: ${settings.timelineWidth}px;
+            }
+          }
+        `)
+      }
       if (settings.hideSeeNewTweets) {
         hideCssSelectors.push(`body.HomeTimeline ${Selectors.PRIMARY_COLUMN} > div > div:first-child > div[style^="transform"]`)
       }
@@ -10644,6 +10720,7 @@ function isOnSeparatedTweetsTimeline() {
 function processCurrentPage() {
   if (!enabled || !currentPagePath || !document.body) return
   disconnectObservers(pageObservers, 'page')
+  configureHeaderOnScroll()
   $pageMain = document.querySelector('main')
   let type = getPageType(currentPagePath, currentPage)
   if (currentPageType && currentPageType != type) document.body.classList.remove(currentPageType)
@@ -10841,6 +10918,104 @@ const configureBlueChecks = (() => {
       },
     })
     update()
+  }
+})()
+
+/**
+ * Hides the page header while scrolling down and shows it again while
+ * scrolling up.
+ */
+const configureHeaderOnScroll = (() => {
+  let name = 'header on scroll'
+  let frame = null
+  /** @type {HTMLElement | null} */
+  let $header = null
+  let lastScrollY = 0
+  let scrollDirection = 0
+  let scrollDistance = 0
+
+  function setHidden(hidden) {
+    if (!$header || $header.hasAttribute('data-cpft-header-hidden') == hidden) return
+    if (hidden) $header.setAttribute('data-cpft-header-hidden', '')
+    else $header.removeAttribute('data-cpft-header-hidden')
+  }
+
+  function reset() {
+    if (frame != null) {
+      cancelAnimationFrame(frame)
+      frame = null
+    }
+    $header?.removeAttribute('data-cpft-header-hidden')
+    $header = document.querySelector('header[data-page-header]')
+    lastScrollY = window.scrollY
+    scrollDirection = 0
+    scrollDistance = 0
+  }
+
+  function update() {
+    frame = null
+    if (!enabled || !desktop || !settings.hideHeaderOnScroll) return
+    if (!$header?.isConnected) {
+      $header = document.querySelector('header[data-page-header]')
+      lastScrollY = window.scrollY
+      scrollDirection = 0
+      scrollDistance = 0
+      return
+    }
+    let scrollY = window.scrollY
+    if (scrollY <= 0) {
+      setHidden(false)
+      lastScrollY = 0
+      scrollDirection = 0
+      scrollDistance = 0
+      return
+    }
+    let delta = scrollY - lastScrollY
+    lastScrollY = scrollY
+    if (delta == 0) return
+    let direction = delta > 0 ? 1 : -1
+    scrollDistance = direction == scrollDirection ? scrollDistance + Math.abs(delta) : Math.abs(delta)
+    scrollDirection = direction
+    if (direction > 0) {
+      if (scrollDistance >= 4 && scrollY > $header.offsetHeight) setHidden(true)
+    } else if (scrollDistance >= 4) {
+      setHidden(false)
+    }
+  }
+
+  function onScroll() {
+    if (frame == null) frame = requestAnimationFrame(update)
+  }
+
+  /** @param {FocusEvent} event */
+  function onFocusIn(event) {
+    let $target = event.target
+    if ($header && $target instanceof Node && $header.contains($target)) setHidden(false)
+  }
+
+  return function configureHeaderOnScroll() {
+    if (!enabled || !desktop || !settings.hideHeaderOnScroll) {
+      globalObservers.get(name)?.disconnect()
+      return
+    }
+    if (globalObservers.has(name)) {
+      reset()
+      return
+    }
+    window.addEventListener('scroll', onScroll, {passive: true})
+    document.addEventListener('focusin', onFocusIn, true)
+    globalObservers.set(name, {name, disconnect() {
+      if (frame != null) {
+        cancelAnimationFrame(frame)
+        frame = null
+      }
+      window.removeEventListener('scroll', onScroll)
+      document.removeEventListener('focusin', onFocusIn, true)
+      $header?.removeAttribute('data-cpft-header-hidden')
+      $header = null
+      globalObservers.delete(name)
+    }})
+    reset()
   }
 })()
 
@@ -12022,6 +12197,113 @@ const configureCss = (() => {
         cssRules.push(`
           ${main} :is([data-navigation-stop], [data-cpft-focused-tweet]) > article [class~="empty:hidden"]:has([style*="aspect-ratio:"], [data-slot="embedded-tweet-frame"], a[href^="https://t.co/"]) {
             max-width: 520px;
+          }
+        `)
+      }
+    }
+
+    if (desktop) {
+      let layoutScope = 'html:has(main[class*="max-w-(--x-main-column-width)"]) body:not(.Chat, .Search)'
+      if (settings.centerTimeline && !settings.fullWidthContent) {
+        cssRules.push(`
+          @media only screen and (min-width: 1024px) {
+            ${layoutScope} div:has(> main) {
+              display: block;
+            }
+            ${layoutScope} div:has(> div > [data-rail-overflow]) {
+              position: fixed;
+              inset-block: 0;
+              inset-inline-start: 0;
+              z-index: 20;
+            }
+            ${layoutScope} [class*="--x-main-column-width:"] {
+              max-width: none;
+            }
+            ${layoutScope} main {
+              --x-timeline-max-width: 100%;
+              width: var(--x-main-column-width);
+              max-width: var(--x-main-column-width);
+              margin-inline: auto;
+            }
+          }
+          ${settings.navLabels == 'always' ? `
+          @media only screen and (min-width: 1280px) {
+            ${layoutScope} main {
+              margin-inline-start: max(272px, calc((100% - var(--x-main-column-width)) / 2));
+            }
+          }
+          ` : ''}
+        `)
+      }
+      if (settings.centerVerticalNav) {
+        cssRules.push(`
+          [data-rail-overflow] {
+            justify-content: center !important;
+          }
+        `)
+      }
+      if (settings.floatingPostButton) {
+        cssRules.push(`
+          @media only screen and (min-width: 1024px) {
+            ${layoutScope} #sidebar-compose-post {
+              --x-sidebar-expanded: 0;
+              position: fixed;
+              inset-inline-end: 16px;
+              bottom: 24px;
+            }
+          }
+        `)
+        if (!settings.hideGrok) {
+          cssRules.push(`
+            @media only screen and (min-width: 1024px) {
+              ${layoutScope}:has([data-slot="xds-dock-launcher"] svg[data-icon="icon-logo-grok"]) #sidebar-compose-post {
+                inset-inline-end: 22px;
+                bottom: 92px;
+              }
+            }
+          `)
+        }
+      }
+      if (settings.hideHeaderOnScroll) {
+        cssRules.push(`
+          header[data-page-header] {
+            transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+          }
+          header[data-page-header][data-cpft-header-hidden] {
+            transform: translateY(-100%) !important;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            header[data-page-header] { transition: none !important; }
+          }
+        `)
+      }
+      if (settings.navLabels != 'always') {
+        let navWrapper = 'html:has([data-rail-overflow]) div:has(> [data-rail-overflow])'
+        let collapsedNav = settings.navLabels == 'never' ? navWrapper : `${navWrapper}:not(:hover)`
+        cssRules.push(`
+          ${collapsedNav} {
+            --x-sidebar-open: 0;
+          }
+        `)
+        if (settings.navLabels == 'hover') {
+          cssRules.push(`
+            @media only screen and (min-width: 1280px) {
+              ${navWrapper}:hover {
+                background-color: var(--x-bg-primary);
+              }
+            }
+          `)
+        }
+      }
+      if (settings.timelineWidth != 'default' && !settings.fullWidthContent) {
+        cssRules.push(`
+          @media only screen and (min-width: 1024px) {
+            ${layoutScope} [class*="--x-main-column-width:"] {
+              --x-main-column-width: ${settings.timelineWidth}px;
+            }
+            ${layoutScope} main[class*="max-w-(--x-main-column-width)"] {
+              --x-timeline-max-width: ${settings.timelineWidth}px;
+            }
           }
         `)
       }
@@ -14438,6 +14720,7 @@ function onDisabled() {
   configureFastBlock()
   bypassMediaContextMenu()
   configureCleanTweetLinks()
+  configureHeaderOnScroll()
   configureRedirects()
   observeTheme()
   separatedTweetsTimelineSelected = false
@@ -14463,6 +14746,7 @@ function onSettingsChanged(changedSettings = new Set()) {
   if (changedSettings.has('fastBlock')) configureFastBlock()
   if (changedSettings.has('bypassMediaContextMenu')) bypassMediaContextMenu()
   if (changedSettings.has('cleanTweetLinks')) configureCleanTweetLinks()
+  if (changedSettings.has('hideHeaderOnScroll')) configureHeaderOnScroll()
   configureCss()
   configureCustomCss()
   if (changedSettings.has('darkModeTheme') || changedSettings.has('lightModeTheme') ||
@@ -14498,6 +14782,7 @@ function main() {
 
   // Sets mobile/desktop and generates feature CSS
   observeLayout()
+  configureHeaderOnScroll()
   observeTheme()
   configureBranding()
   configureBlueChecks()

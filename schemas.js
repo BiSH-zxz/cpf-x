@@ -139,6 +139,13 @@ export const currentSettingsSchema = {
   // Mobile only
   hideLiveBroadcastBar: boolean(),
   preventNextVideoAutoplay: boolean(),
+  // Minimal X
+  centerTimeline: boolean(),
+  centerVerticalNav: boolean(),
+  floatingPostButton: boolean(),
+  hideHeaderOnScroll: boolean(),
+  navLabels: oneOf(['always', 'hover', 'never']),
+  timelineWidth: oneOf(['default', '650', '700', '750', '800']),
   // Advancedd
   customCss: string({ maxLength: 50000 }),
   enableCustomCss: boolean(),

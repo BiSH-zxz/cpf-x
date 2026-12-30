@@ -212,6 +212,9 @@
   "hideGrokTweets": {
     "message": "Ocultar tweets de Grok"
   },
+  "hideHeaderOnScroll": {
+    "message": "Ocultar el encabezado al desplazarse hacia abajo"
+  },
   "hideHistoryNav": {
     "message": "Historia"
   },

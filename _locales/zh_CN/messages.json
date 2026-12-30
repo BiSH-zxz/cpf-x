@@ -212,6 +212,9 @@
   "hideGrokTweets": {
     "message": "隐藏 Grok 推文"
   },
+  "hideHeaderOnScroll": {
+    "message": "向下滚动时隐藏页眉"
+  },
   "hideHistoryNav": {
     "message": "历史"
   },

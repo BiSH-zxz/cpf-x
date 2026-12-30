@@ -160,6 +160,13 @@ export type UserSettings = {
   // Mobile only
   hideLiveBroadcastBar: boolean
   preventNextVideoAutoplay: boolean
+  // Minimal X
+  centerTimeline: boolean
+  centerVerticalNav: boolean
+  floatingPostButton: boolean
+  hideHeaderOnScroll: boolean
+  navLabels: 'always' | 'hover' | 'never'
+  timelineWidth: 'default' | '650' | '700' | '750' | '800'
   // Advanced
   customCss: string
   enableCustomCss: boolean
