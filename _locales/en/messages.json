@@ -224,9 +224,6 @@
   "hideGrokTweets": {
     "message": "Hide Grok Tweets"
   },
-  "hideHeaderOnScroll": {
-    "message": "Hide header when scrolling down"
-  },
   "hideHistoryNav": {
     "message": "History"
   },

@@ -131,7 +131,6 @@ const DEFAULT_SETTINGS = {
   centerTimeline: false,
   centerVerticalNav: false,
   floatingPostButton: false,
-  hideHeaderOnScroll: false,
   navLabels: 'always',
   timelineWidth: 'default',
   // Advanced
@@ -4291,6 +4290,112 @@ function setupConfig({main, onSettingsChanged, onDisabled, onDebugChanged}) {
 function storeConfigChanges(changes) {
   channel.postMessage(changes)
 }
+
+/**
+ * Build the Minimal X CSS shared by both X web apps.
+ * @param {import("./types").UserSettings} settings
+ * @param {{
+ *   centerTimeline?: string[],
+ *   centerVerticalNav?: {selector: string, declarations?: string},
+ *   floatingPostButton?: {selector: string, media: string, declarations?: string},
+ *   navLabels?:
+ *     {kind: 'legacy', labels: string[], revealed: string[]} |
+ *     {kind: 'xweb', container: string, inner: string},
+ *   timelineWidth?: {selector: string, media: string, properties: [string, string]},
+ * }} config
+ * @returns {string[]}
+ */
+function getMinimalXStyles(settings, config) {
+  let rules = []
+  if (settings.centerTimeline && config.centerTimeline) {
+    rules.push(...config.centerTimeline)
+  }
+  if (settings.centerVerticalNav && config.centerVerticalNav) {
+    rules.push(`
+      ${config.centerVerticalNav.selector} {
+        justify-content: safe center !important;
+        ${config.centerVerticalNav.declarations || ''}
+      }
+    `)
+  }
+  if (settings.floatingPostButton && config.floatingPostButton) {
+    rules.push(`
+      @media only screen and (min-width: ${config.floatingPostButton.media}) {
+        ${config.floatingPostButton.selector} {
+          position: fixed !important;
+          inset-inline-end: calc(16px + env(safe-area-inset-right, 0px));
+          bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+          z-index: 30 !important;
+          ${config.floatingPostButton.declarations || ''}
+        }
+      }
+    `)
+  }
+  if (settings.navLabels != 'always' && config.navLabels) {
+    let navLabels = config.navLabels
+    if (navLabels.kind == 'legacy') {
+      let labels = navLabels.labels.join(',\n')
+      if (settings.navLabels == 'never') {
+        rules.push(`
+          ${labels} {
+            display: none !important;
+          }
+        `)
+      } else {
+        rules.push(`
+          ${labels} {
+            opacity: 0;
+            transition: opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+          }
+          ${navLabels.revealed.join(',\n')} {
+            opacity: 1;
+          }
+        `)
+      }
+    } else {
+      let {container, inner} = navLabels
+      if (settings.navLabels == 'never') {
+        rules.push(`
+          ${inner} {
+            --x-sidebar-open: 0;
+          }
+        `)
+      } else {
+        // Keep the grid rail fixed at 72px and let the sidebar overlay on hover/focus
+        rules.push(`
+          ${container} {
+            width: 72px;
+          }
+          ${inner} {
+            z-index: 30;
+            background-color: var(--x-bg-primary);
+          }
+          ${inner}:not(:hover):not(:focus-within) {
+            --x-sidebar-open: 0;
+          }
+          @media only screen and (min-width: 1280px) {
+            ${inner}:is(:hover, :focus-within) {
+              --x-sidebar-reveal: 1;
+            }
+          }
+        `)
+      }
+    }
+  }
+  if (settings.timelineWidth != 'default' && !settings.fullWidthContent && config.timelineWidth) {
+    let width = `min(100%, ${settings.timelineWidth}px)`
+    let [widthProperty, maxWidthProperty] = config.timelineWidth.properties
+    rules.push(`
+      @media only screen and (min-width: ${config.timelineWidth.media}) {
+        ${config.timelineWidth.selector} {
+          ${widthProperty}: ${width};
+          ${maxWidthProperty}: ${width};
+        }
+      }
+    `)
+  }
+  return rules
+}
 //#endregion
 
 //#region rweb
@@ -6493,75 +6598,46 @@ const configureCss = (() => {
           }
         `)
       }
-      if (settings.centerTimeline) {
-        cssRules.push(`
+      cssRules.push(...getMinimalXStyles(settings, {
+        centerTimeline: [`
           @media only screen and (min-width: 1000px) {
             main[role="main"] {
               align-items: center;
               overflow-x: clip;
             }
             ${Selectors.PRIMARY_COLUMN} {
-              margin-left: auto;
-              margin-right: auto;
+              margin-inline: auto;
             }
-            ${Selectors.PRIMARY_COLUMN} > div > div:last-child,
-            ${Selectors.PRIMARY_COLUMN} > div > div:last-child div:not([data-testid="dm-message-list-container"] *) {
-              max-width: unset;
+            ${Selectors.PRIMARY_COLUMN} > div > div:last-child {
+              max-width: none;
             }
           }
-        `)
-      }
-      if (settings.centerVerticalNav) {
-        cssRules.push(`
-          header[role="banner"] > div > div > div {
-            justify-content: center !important;
-            padding-top: 0 !important;
-          }
-        `)
-      }
-      if (settings.floatingPostButton) {
-        cssRules.push(`
-          @media only screen and (min-width: 1000px) {
-            [data-testid="SideNav_NewTweet_Button"] {
-              position: fixed !important;
-              inset-inline-end: 16px;
-              bottom: 24px;
-            }
-          }
-        `)
-      }
-      if (settings.navLabels == 'never') {
-        cssRules.push(`
-          header[role="banner"] nav[role="navigation"] > * > div > div + div:last-child,
-          [data-testid="SideNav_AccountSwitcher_Button"] > div:not(:first-child) {
-            display: none !important;
-          }
-        `)
-      }
-      else if (settings.navLabels == 'hover') {
-        cssRules.push(`
-          header[role="banner"] nav[role="navigation"] > * > div > div + div:last-child,
-          [data-testid="SideNav_AccountSwitcher_Button"] > div:not(:first-child) {
-            display: inline-block;
-            opacity: 0;
-            transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-          }
-          header[role="banner"] nav[role="navigation"]:hover > * > div > div + div:last-child,
-          [data-testid="SideNav_AccountSwitcher_Button"]:hover > div:not(:first-child) {
-            opacity: 1;
-          }
-        `)
-      }
-      if (settings.timelineWidth != 'default' && !settings.fullWidthContent) {
-        cssRules.push(`
-          @media only screen and (min-width: 988px) {
-            ${Selectors.PRIMARY_COLUMN} {
-              width: ${settings.timelineWidth}px;
-              max-width: ${settings.timelineWidth}px;
-            }
-          }
-        `)
-      }
+        `],
+        centerVerticalNav: {
+          selector: 'header[role="banner"] > div > div > div',
+          declarations: 'padding-top: 0 !important;',
+        },
+        floatingPostButton: {
+          selector: '[data-testid="SideNav_NewTweet_Button"]',
+          media: '1000px',
+        },
+        navLabels: {
+          kind: 'legacy',
+          labels: [
+            'header[role="banner"] nav[role="navigation"] > * > div > div + div:last-child',
+            'header[role="banner"] [data-testid="SideNav_AccountSwitcher_Button"] > div:not(:first-child)',
+          ],
+          revealed: [
+            'header[role="banner"] nav[role="navigation"]:is(:hover, :focus-within) > * > div > div + div:last-child',
+            'header[role="banner"] [data-testid="SideNav_AccountSwitcher_Button"]:is(:hover, :focus-within) > div:not(:first-child)',
+          ],
+        },
+        timelineWidth: {
+          selector: Selectors.PRIMARY_COLUMN,
+          media: '988px',
+          properties: ['width', 'max-width'],
+        },
+      }))
       if (settings.hideSeeNewTweets) {
         hideCssSelectors.push(`body.HomeTimeline ${Selectors.PRIMARY_COLUMN} > div > div:first-child > div[style^="transform"]`)
       }
@@ -10720,7 +10796,6 @@ function isOnSeparatedTweetsTimeline() {
 function processCurrentPage() {
   if (!enabled || !currentPagePath || !document.body) return
   disconnectObservers(pageObservers, 'page')
-  configureHeaderOnScroll()
   $pageMain = document.querySelector('main')
   let type = getPageType(currentPagePath, currentPage)
   if (currentPageType && currentPageType != type) document.body.classList.remove(currentPageType)
@@ -10918,104 +10993,6 @@ const configureBlueChecks = (() => {
       },
     })
     update()
-  }
-})()
-
-/**
- * Hides the page header while scrolling down and shows it again while
- * scrolling up.
- */
-const configureHeaderOnScroll = (() => {
-  let name = 'header on scroll'
-  let frame = null
-  /** @type {HTMLElement | null} */
-  let $header = null
-  let lastScrollY = 0
-  let scrollDirection = 0
-  let scrollDistance = 0
-
-  function setHidden(hidden) {
-    if (!$header || $header.hasAttribute('data-cpft-header-hidden') == hidden) return
-    if (hidden) $header.setAttribute('data-cpft-header-hidden', '')
-    else $header.removeAttribute('data-cpft-header-hidden')
-  }
-
-  function reset() {
-    if (frame != null) {
-      cancelAnimationFrame(frame)
-      frame = null
-    }
-    $header?.removeAttribute('data-cpft-header-hidden')
-    $header = document.querySelector('header[data-page-header]')
-    lastScrollY = window.scrollY
-    scrollDirection = 0
-    scrollDistance = 0
-  }
-
-  function update() {
-    frame = null
-    if (!enabled || !desktop || !settings.hideHeaderOnScroll) return
-    if (!$header?.isConnected) {
-      $header = document.querySelector('header[data-page-header]')
-      lastScrollY = window.scrollY
-      scrollDirection = 0
-      scrollDistance = 0
-      return
-    }
-    let scrollY = window.scrollY
-    if (scrollY <= 0) {
-      setHidden(false)
-      lastScrollY = 0
-      scrollDirection = 0
-      scrollDistance = 0
-      return
-    }
-    let delta = scrollY - lastScrollY
-    lastScrollY = scrollY
-    if (delta == 0) return
-    let direction = delta > 0 ? 1 : -1
-    scrollDistance = direction == scrollDirection ? scrollDistance + Math.abs(delta) : Math.abs(delta)
-    scrollDirection = direction
-    if (direction > 0) {
-      if (scrollDistance >= 4 && scrollY > $header.offsetHeight) setHidden(true)
-    } else if (scrollDistance >= 4) {
-      setHidden(false)
-    }
-  }
-
-  function onScroll() {
-    if (frame == null) frame = requestAnimationFrame(update)
-  }
-
-  /** @param {FocusEvent} event */
-  function onFocusIn(event) {
-    let $target = event.target
-    if ($header && $target instanceof Node && $header.contains($target)) setHidden(false)
-  }
-
-  return function configureHeaderOnScroll() {
-    if (!enabled || !desktop || !settings.hideHeaderOnScroll) {
-      globalObservers.get(name)?.disconnect()
-      return
-    }
-    if (globalObservers.has(name)) {
-      reset()
-      return
-    }
-    window.addEventListener('scroll', onScroll, {passive: true})
-    document.addEventListener('focusin', onFocusIn, true)
-    globalObservers.set(name, {name, disconnect() {
-      if (frame != null) {
-        cancelAnimationFrame(frame)
-        frame = null
-      }
-      window.removeEventListener('scroll', onScroll)
-      document.removeEventListener('focusin', onFocusIn, true)
-      $header?.removeAttribute('data-cpft-header-hidden')
-      $header = null
-      globalObservers.delete(name)
-    }})
-    reset()
   }
 })()
 
@@ -12203,110 +12180,64 @@ const configureCss = (() => {
     }
 
     if (desktop) {
-      let layoutScope = 'html:has(main[class*="max-w-(--x-main-column-width)"]) body:not(.Chat, .Search)'
-      if (settings.centerTimeline && !settings.fullWidthContent) {
-        cssRules.push(`
+      let layoutScope = 'body:not(.Chat, .Search) [data-app-frame]'
+      let contentGrid = `${layoutScope} > div > :not([data-app-frame-nav])`
+      let navInner = `${DESKTOP_NAV_CONTAINER_SELECTOR} > div`
+      cssRules.push(...getMinimalXStyles(settings, {
+        centerTimeline: settings.centerTimeline && !settings.fullWidthContent ? [`
           @media only screen and (min-width: 1024px) {
-            ${layoutScope} div:has(> main) {
-              display: block;
+            ${layoutScope} {
+              max-width: none;
+              --cpft-sidebar-width: 72px;
             }
-            ${layoutScope} div:has(> div > [data-rail-overflow]) {
+            ${DESKTOP_NAV_CONTAINER_SELECTOR} {
               position: fixed;
               inset-block: 0;
               inset-inline-start: 0;
               z-index: 20;
             }
-            ${layoutScope} [class*="--x-main-column-width:"] {
-              max-width: none;
+            ${contentGrid} {
+              grid-template-columns: minmax(0, 1fr);
             }
-            ${layoutScope} main {
+            ${contentGrid} > main {
               --x-timeline-max-width: 100%;
-              width: var(--x-main-column-width);
-              max-width: var(--x-main-column-width);
-              margin-inline: auto;
+              width: min(100%, var(--x-main-column-width));
+              max-width: min(100%, var(--x-main-column-width));
+              margin-inline: 0;
+              margin-inline-start: max(
+                calc(var(--cpft-sidebar-width) + 16px),
+                calc((100% - min(100%, var(--x-main-column-width))) / 2)
+              );
+              justify-self: start;
             }
           }
-          ${settings.navLabels == 'always' ? `
+          ${settings.navLabels != 'never' ? `
           @media only screen and (min-width: 1280px) {
-            ${layoutScope} main {
-              margin-inline-start: max(272px, calc((100% - var(--x-main-column-width)) / 2));
+            ${layoutScope} {
+              --cpft-sidebar-width: 256px;
             }
           }
           ` : ''}
-        `)
-      }
-      if (settings.centerVerticalNav) {
-        cssRules.push(`
-          [data-rail-overflow] {
-            justify-content: center !important;
-          }
-        `)
-      }
-      if (settings.floatingPostButton) {
-        cssRules.push(`
-          @media only screen and (min-width: 1024px) {
-            ${layoutScope} #sidebar-compose-post {
-              --x-sidebar-expanded: 0;
-              position: fixed;
-              inset-inline-end: 16px;
-              bottom: 24px;
-            }
-          }
-        `)
-        if (!settings.hideGrok) {
-          cssRules.push(`
-            @media only screen and (min-width: 1024px) {
-              ${layoutScope}:has([data-slot="xds-dock-launcher"] svg[data-icon="icon-logo-grok"]) #sidebar-compose-post {
-                inset-inline-end: 22px;
-                bottom: 92px;
-              }
-            }
-          `)
-        }
-      }
-      if (settings.hideHeaderOnScroll) {
-        cssRules.push(`
-          header[data-page-header] {
-            transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
-          }
-          header[data-page-header][data-cpft-header-hidden] {
-            transform: translateY(-100%) !important;
-          }
-          @media (prefers-reduced-motion: reduce) {
-            header[data-page-header] { transition: none !important; }
-          }
-        `)
-      }
-      if (settings.navLabels != 'always') {
-        let navWrapper = 'html:has([data-rail-overflow]) div:has(> [data-rail-overflow])'
-        let collapsedNav = settings.navLabels == 'never' ? navWrapper : `${navWrapper}:not(:hover)`
-        cssRules.push(`
-          ${collapsedNav} {
-            --x-sidebar-open: 0;
-          }
-        `)
-        if (settings.navLabels == 'hover') {
-          cssRules.push(`
-            @media only screen and (min-width: 1280px) {
-              ${navWrapper}:hover {
-                background-color: var(--x-bg-primary);
-              }
-            }
-          `)
-        }
-      }
-      if (settings.timelineWidth != 'default' && !settings.fullWidthContent) {
-        cssRules.push(`
-          @media only screen and (min-width: 1024px) {
-            ${layoutScope} [class*="--x-main-column-width:"] {
-              --x-main-column-width: ${settings.timelineWidth}px;
-            }
-            ${layoutScope} main[class*="max-w-(--x-main-column-width)"] {
-              --x-timeline-max-width: ${settings.timelineWidth}px;
-            }
-          }
-        `)
-      }
+        `] : undefined,
+        centerVerticalNav: {
+          selector: `${DESKTOP_NAV_CONTAINER_SELECTOR} [data-rail-overflow]`,
+        },
+        floatingPostButton: {
+          selector: `${layoutScope} #sidebar-compose-post`,
+          media: '1024px',
+          declarations: '--x-sidebar-expanded: 0;',
+        },
+        navLabels: {
+          kind: 'xweb',
+          container: DESKTOP_NAV_CONTAINER_SELECTOR,
+          inner: navInner,
+        },
+        timelineWidth: {
+          selector: layoutScope,
+          media: '1024px',
+          properties: ['--x-main-column-width', '--x-timeline-max-width'],
+        },
+      }))
     }
 
     if (settings.dropdownMenuFontWeight) {
@@ -14720,7 +14651,6 @@ function onDisabled() {
   configureFastBlock()
   bypassMediaContextMenu()
   configureCleanTweetLinks()
-  configureHeaderOnScroll()
   configureRedirects()
   observeTheme()
   separatedTweetsTimelineSelected = false
@@ -14746,7 +14676,6 @@ function onSettingsChanged(changedSettings = new Set()) {
   if (changedSettings.has('fastBlock')) configureFastBlock()
   if (changedSettings.has('bypassMediaContextMenu')) bypassMediaContextMenu()
   if (changedSettings.has('cleanTweetLinks')) configureCleanTweetLinks()
-  if (changedSettings.has('hideHeaderOnScroll')) configureHeaderOnScroll()
   configureCss()
   configureCustomCss()
   if (changedSettings.has('darkModeTheme') || changedSettings.has('lightModeTheme') ||
@@ -14782,7 +14711,6 @@ function main() {
 
   // Sets mobile/desktop and generates feature CSS
   observeLayout()
-  configureHeaderOnScroll()
   observeTheme()
   configureBranding()
   configureBlueChecks()

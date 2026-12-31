@@ -26,11 +26,11 @@ test.each(['4.99.1', '5.1.0', '99.0.0', undefined])(
       extensionId: 'control-panel-for-twitter',
       schemaVersion: 1,
       version,
-      settings: { hideGrok: false, customTheme: '#abcdef' },
+      settings: { hideGrok: false, revertXBranding: true },
     })
 
     expect(result).toEqual({
-      settings: { hideGrok: false, customTheme: '#abcdef' },
+      settings: { hideGrok: false, revertXBranding: true },
       invalid: [],
       unknown: [],
     })

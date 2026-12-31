@@ -26,6 +26,12 @@
   "bypassMediaContextMenu": {
     "message": "使用浏览器右键菜单"
   },
+  "centerTimeline": {
+    "message": "居中时间线内容"
+  },
+  "centerVerticalNav": {
+    "message": "居中垂直导航"
+  },
   "cleanTweetLinks": {
     "message": "复制不含跟踪信息的推文链接"
   },
@@ -122,6 +128,9 @@
   "featuresDisabledInfo": {
     "message": "启用扩展程序后，您的更改将会生效"
   },
+  "floatingPostButton": {
+    "message": "悬浮发帖按钮"
+  },
   "fontSize": {
     "message": "字体大小"
   },
@@ -211,9 +220,6 @@
   },
   "hideGrokTweets": {
     "message": "隐藏 Grok 推文"
-  },
-  "hideHeaderOnScroll": {
-    "message": "向下滚动时隐藏页眉"
   },
   "hideHistoryNav": {
     "message": "历史"
@@ -383,6 +389,24 @@
   },
   "lightModeTheme": {
     "message": "浅色模式主题"
+  },
+  "minimalXOptions": {
+    "message": "极简 X"
+  },
+  "navLabels": {
+    "message": "显示标签"
+  },
+  "option_always": {
+    "message": "始终"
+  },
+  "option_hover": {
+    "message": "悬停时"
+  },
+  "option_never": {
+    "message": "从不"
+  },
+  "timelineWidth": {
+    "message": "时间线宽度"
   },
   "mostLiked": {
     "message": "最多点赞"

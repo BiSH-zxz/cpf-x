@@ -164,7 +164,6 @@ export type UserSettings = {
   centerTimeline: boolean
   centerVerticalNav: boolean
   floatingPostButton: boolean
-  hideHeaderOnScroll: boolean
   navLabels: 'always' | 'hover' | 'never'
   timelineWidth: 'default' | '650' | '700' | '750' | '800'
   // Advanced

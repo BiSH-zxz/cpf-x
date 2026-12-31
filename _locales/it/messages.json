@@ -26,6 +26,12 @@
   "bypassMediaContextMenu": {
     "message": "Usa i menu contestuali del browser"
   },
+  "centerTimeline": {
+    "message": "Centra il contenuto della cronologia"
+  },
+  "centerVerticalNav": {
+    "message": "Centra la navigazione verticale"
+  },
   "cleanTweetLinks": {
     "message": "Copia i link dei Tweet senza tracciamento"
   },
@@ -122,6 +128,9 @@
   "featuresDisabledInfo": {
     "message": "Le modifiche verranno applicate quando l'estensione sarà attivata"
   },
+  "floatingPostButton": {
+    "message": "Pulsante Post flottante"
+  },
   "fontSize": {
     "message": "Dimensione del testo"
   },
@@ -211,9 +220,6 @@
   },
   "hideGrokTweets": {
     "message": "Nascondi i tweet di Grok"
-  },
-  "hideHeaderOnScroll": {
-    "message": "Nascondi l’intestazione scorrendo verso il basso"
   },
   "hideHistoryNav": {
     "message": "Storia"
@@ -387,6 +393,9 @@
   "mediaOptions": {
     "message": "Contenuti multimediali"
   },
+  "minimalXOptions": {
+    "message": "Minimal X"
+  },
   "mutableQuoteTweets": {
     "message": "Abilita silenziamento dei tweet di citazione"
   },
@@ -404,6 +413,9 @@
   },
   "navDensity": {
     "message": "Densità navigazione"
+  },
+  "navLabels": {
+    "message": "Mostra etichette"
   },
   "needMoreRoom": {
     "message": "Ti serve più spazio?"
@@ -426,6 +438,9 @@
   "openOptionsPage": {
     "message": "Apri la pagina delle opzioni"
   },
+  "option_always": {
+    "message": "Sempre"
+  },
   "option_automatic": {
     "message": "Automatico"
   },
@@ -447,6 +462,9 @@
   "option_hide": {
     "message": "Nascondi"
   },
+  "option_hover": {
+    "message": "Al passaggio del mouse"
+  },
   "option_ignore": {
     "message": "Non fare nulla"
   },
@@ -467,6 +485,9 @@
   },
   "option_mostRecent": {
     "message": "Più recenti"
+  },
+  "option_never": {
+    "message": "Mai"
   },
   "option_popular": {
     "message": "Popolare"
@@ -623,6 +644,9 @@
   },
   "timelineContentOptions": {
     "message": "Contenuti delle cronologie"
+  },
+  "timelineWidth": {
+    "message": "Larghezza della cronologia"
   },
   "tweetMediaGrid": {
     "message": "Mostra le immagini in una griglia"

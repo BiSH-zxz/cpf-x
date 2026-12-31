@@ -26,6 +26,12 @@
   "bypassMediaContextMenu": {
     "message": "ブラウザのコンテキストメニューを使用"
   },
+  "centerTimeline": {
+    "message": "タイムラインの内容を中央揃え"
+  },
+  "centerVerticalNav": {
+    "message": "縦方向のナビゲーションを中央揃え"
+  },
   "cleanTweetLinks": {
     "message": "追跡情報なしでツイートのリンクをコピー"
   },
@@ -122,6 +128,9 @@
   "featuresDisabledInfo": {
     "message": "拡張機能を有効にすると変更が適用されます"
   },
+  "floatingPostButton": {
+    "message": "フローティング投稿ボタン"
+  },
   "fontSize": {
     "message": "フォントサイズ"
   },
@@ -211,9 +220,6 @@
   },
   "hideGrokTweets": {
     "message": "Grokのツイートを非表示"
-  },
-  "hideHeaderOnScroll": {
-    "message": "下にスクロールしたときにヘッダーを非表示"
   },
   "hideHistoryNav": {
     "message": "履歴"
@@ -387,6 +393,9 @@
   "mediaOptions": {
     "message": "メディア"
   },
+  "minimalXOptions": {
+    "message": "Minimal X"
+  },
   "mutableQuoteTweets": {
     "message": "引用ツイートのミュートを有効にする"
   },
@@ -404,6 +413,9 @@
   },
   "navDensity": {
     "message": "ナビゲーションの密度"
+  },
+  "navLabels": {
+    "message": "ラベルを表示"
   },
   "needMoreRoom": {
     "message": "もっと広いスペースが必要ですか？"
@@ -426,6 +438,9 @@
   "openOptionsPage": {
     "message": "設定ページを開く"
   },
+  "option_always": {
+    "message": "常に"
+  },
   "option_automatic": {
     "message": "自動"
   },
@@ -447,6 +462,9 @@
   "option_hide": {
     "message": "非表示"
   },
+  "option_hover": {
+    "message": "ホバー時"
+  },
   "option_ignore": {
     "message": "そのまま"
   },
@@ -467,6 +485,9 @@
   },
   "option_mostRecent": {
     "message": "新しい順"
+  },
+  "option_never": {
+    "message": "表示しない"
   },
   "option_popular": {
     "message": "人気"
@@ -622,6 +643,9 @@
   },
   "timelineContentOptions": {
     "message": "タイムラインのコンテンツ"
+  },
+  "timelineWidth": {
+    "message": "タイムラインの幅"
   },
   "tweetMediaGrid": {
     "message": "画像をグリッド表示"

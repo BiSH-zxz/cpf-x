@@ -127,7 +127,6 @@ export const DEFAULT_SETTINGS = {
   centerTimeline: false,
   centerVerticalNav: false,
   floatingPostButton: false,
-  hideHeaderOnScroll: false,
   navLabels: 'always',
   timelineWidth: 'default',
   // Advanced

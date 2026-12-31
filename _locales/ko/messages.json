@@ -26,6 +26,12 @@
   "bypassMediaContextMenu": {
     "message": "브라우저 컨텍스트 메뉴 사용"
   },
+  "centerTimeline": {
+    "message": "타임라인 콘텐츠 가운데 정렬"
+  },
+  "centerVerticalNav": {
+    "message": "세로 탐색 메뉴 가운데 정렬"
+  },
   "cleanTweetLinks": {
     "message": "추적 정보 없이 트윗 링크 복사"
   },
@@ -122,6 +128,9 @@
   "featuresDisabledInfo": {
     "message": "확장 프로그램을 사용 설정하면 변경사항이 적용됩니다"
   },
+  "floatingPostButton": {
+    "message": "플로팅 게시 버튼"
+  },
   "fontSize": {
     "message": "글꼴 크기"
   },
@@ -211,9 +220,6 @@
   },
   "hideGrokTweets": {
     "message": "Grok 트윗 숨기기"
-  },
-  "hideHeaderOnScroll": {
-    "message": "아래로 스크롤할 때 헤더 숨기기"
   },
   "hideHistoryNav": {
     "message": "역사"
@@ -387,6 +393,9 @@
   "mediaOptions": {
     "message": "미디어"
   },
+  "minimalXOptions": {
+    "message": "Minimal X"
+  },
   "mutableQuoteTweets": {
     "message": "인용 트윗 음소거 활성화"
   },
@@ -404,6 +413,9 @@
   },
   "navDensity": {
     "message": "네비게이션 밀도"
+  },
+  "navLabels": {
+    "message": "라벨 표시"
   },
   "needMoreRoom": {
     "message": "더 넓은 공간이 필요하세요?"
@@ -426,6 +438,9 @@
   "openOptionsPage": {
     "message": "옵션 페이지 열기"
   },
+  "option_always": {
+    "message": "항상"
+  },
   "option_automatic": {
     "message": "자동"
   },
@@ -447,6 +462,9 @@
   "option_hide": {
     "message": "숨기기"
   },
+  "option_hover": {
+    "message": "마우스를 올렸을 때"
+  },
   "option_ignore": {
     "message": "아무것도 하지 않음"
   },
@@ -467,6 +485,9 @@
   },
   "option_mostRecent": {
     "message": "최신 순서"
+  },
+  "option_never": {
+    "message": "안 함"
   },
   "option_popular": {
     "message": "인기"
@@ -622,6 +643,9 @@
   },
   "timelineContentOptions": {
     "message": "타임라인 콘텐츠"
+  },
+  "timelineWidth": {
+    "message": "타임라인 너비"
   },
   "tweetMediaGrid": {
     "message": "이미지를 격자로 표시"

@@ -26,6 +26,12 @@
   "bypassMediaContextMenu": {
     "message": "Usar los menús contextuales del navegador"
   },
+  "centerTimeline": {
+    "message": "Centrar el contenido de la cronología"
+  },
+  "centerVerticalNav": {
+    "message": "Centrar la navegación vertical"
+  },
   "cleanTweetLinks": {
     "message": "Copiar enlaces de Tweets sin seguimiento"
   },
@@ -122,6 +128,9 @@
   "featuresDisabledInfo": {
     "message": "Los cambios se aplicarán cuando la extensión esté activada"
   },
+  "floatingPostButton": {
+    "message": "Botón Publicar flotante"
+  },
   "fontSize": {
     "message": "Tamaño de la fuente"
   },
@@ -211,9 +220,6 @@
   },
   "hideGrokTweets": {
     "message": "Ocultar tweets de Grok"
-  },
-  "hideHeaderOnScroll": {
-    "message": "Ocultar el encabezado al desplazarse hacia abajo"
   },
   "hideHistoryNav": {
     "message": "Historia"
@@ -387,6 +393,9 @@
   "mediaOptions": {
     "message": "Contenido multimedia"
   },
+  "minimalXOptions": {
+    "message": "Minimal X"
+  },
   "mutableQuoteTweets": {
     "message": "Habilitar el silenciado de Tweets citados"
   },
@@ -404,6 +413,9 @@
   },
   "navDensity": {
     "message": "Densidad de navegación"
+  },
+  "navLabels": {
+    "message": "Mostrar etiquetas"
   },
   "needMoreRoom": {
     "message": "¿Necesitas más espacio?"
@@ -426,6 +438,9 @@
   "openOptionsPage": {
     "message": "Abrir la página de opciones"
   },
+  "option_always": {
+    "message": "Siempre"
+  },
   "option_automatic": {
     "message": "Automático"
   },
@@ -447,6 +462,9 @@
   "option_hide": {
     "message": "Ocultar"
   },
+  "option_hover": {
+    "message": "Al pasar el cursor"
+  },
   "option_ignore": {
     "message": "No cambiar"
   },
@@ -467,6 +485,9 @@
   },
   "option_mostRecent": {
     "message": "Más recientes"
+  },
+  "option_never": {
+    "message": "Nunca"
   },
   "option_popular": {
     "message": "Popular"
@@ -622,6 +643,9 @@
   },
   "timelineContentOptions": {
     "message": "Contenido de las cronologías"
+  },
+  "timelineWidth": {
+    "message": "Ancho de la cronología"
   },
   "tweetMediaGrid": {
     "message": "Mostrar imágenes en una cuadrícula"
